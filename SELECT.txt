@@ -138,6 +138,48 @@ HAVING alumnos >= 2
 SELECT COUNT(id) AS alumnos, activo FROM alumno
 GROUP BY activo
 
+-- Mostrar, para cada profesor con asignaturas, su nombre, el número de asignaturas que imparte, la suma total de horas y la media de horas por asignatura.
+SELECT profesor.nombre, COUNT(asignatura.id) AS asignaturas, SUM(asignatura.horas) AS total_horas, ROUND(AVG(asignatura.horas)) AS media_horas_asignatura  FROM profesor
+JOIN asignatura ON profesor.id = asignatura.id_profesor
+GROUP BY profesor.nombre
+
+-- Mostrar, para cada asignatura con alumnos, el nombre de la asignatura, la nota máxima y la nota mínima.
+SELECT asignatura.nombre, MAX(matricula.nota) AS maxima, MIN(matricula.nota) AS minima FROM asignatura
+JOIN matricula ON asignatura.id = matricula.id_asignatura
+GROUP BY asignatura.nombre
+
+-- Mostrar un resumen global de la tabla matricula (sin GROUP BY): número total de matrículas, nota media general, nota más alta y nota más baja.
+SELECT COUNT(matricula.id) AS total, ROUND(AVG(matricula.nota)) AS media, MAX(matricula.nota) as maxima, MIN(matricula.nota) AS minima FROM matricula
+
+-- Mostrar, para cada asignatura con alumnos matriculados, el nombre de la asignatura, el número de alumnos matriculados y la nota media redondeada a dos decimales. Incluye solo asignaturas que tengan al menos dos alumnos.
+SELECT asignatura.nombre, COUNT(alumno.id) AS alumnos, ROUND(AVG(matricula.nota), 2) AS media FROM asignatura
+JOIN matricula ON asignatura.id = matricula.id_asignatura
+JOIN alumno ON alumno.id = matricula.id_alumno
+GROUP BY asignatura.nombre
+
+-- ----------------------------
+-- 4.7. Funciones de fecha y texto
+-- ----------------------------
+
+-- Realiza una consulta sobre la tabla alumnos que muestre únicamente a los alumnos menores de 18 años. Debe incluir:
+-- a) nombre completo (usando CONCAT de nombre y apellidos)
+-- b) fecha de nacimiento
+-- c) edad aproximada en años calculada con DATEDIFF(NOW(), fecha_nacimiento) / 365.
+-- Filtra para que solo aparezcan alumnos cuya edad calculada sea menor de 18 años.
+SELECT CONCAT(alumno.nombre, ' ', alumno.primer_apellido, ' ', alumno.segundo_apellido) AS nombre, alumno.f_nacimiento, TIMESTAMPDIFF(YEAR, alumno.f_nacimiento, CURDATE()) AS edad
+FROM alumno
+WHERE alumno.f_nacimiento < '2025-11-27'
+
+
+
+
+
+
+
+
+
+
+
 
 
 

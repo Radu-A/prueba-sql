@@ -1,0 +1,45 @@
+-- ----------------------------
+-- 6. Procedimientos almacenados
+-- ----------------------------
+
+-- Procedure sin parámetros listar_alumnos_menores:
+-- Debe mostrar todos los alumnos menores de 18 años.
+-- Debe mostrar nombre completo (usando CONCAT), fecha de nacimiento y edad aproximada calculada con DATEDIFF(NOW(), fecha_nacimiento) / 365.
+-- El listado debe estar ordenado de menor a mayor edad (más joven primero).
+
+DELIMITER $$
+
+CREATE PROCEDURE nombre_del_procedure()
+BEGIN
+SELECT
+    CONCAT(nombre, ' ', primer_apellido, ' ', segundo_apellido) AS nombre_completo,
+    f_nacimiento,
+    ROUND(DATEDIFF(NOW(), f_nacimiento) / 365) AS edad
+FROM
+    alumno
+WHERE
+    DATEDIFF(NOW(), f_nacimiento) / 365 < 18
+ORDER BY
+    f_nacimiento ASC;
+END $$
+
+DELIMITER ;
+
+-- Procedure sin parámetros resumen_asignaturas:
+-- Debe mostrar, para cada asignatura que tenga alumnos, el nombre de la asignatura, el número de alumnos matriculados y la nota media redondeada a dos decimales.
+-- Debe utilizar JOIN, GROUP BY, HAVING y ROUND.
+-- Los resultados deben aparecer ordenados por nota media descendente.
+
+DELIMITER $$
+
+CREATE PROCEDURE resumen_asignaturas()
+BEGIN
+	SELECT asignatura.nombre, COUNT(matricula.id_alumno) AS alumnos,
+    ROUND(AVG(matricula.nota)) AS media FROM asignatura
+	JOIN matricula ON asignatura.id = matricula.id_asignatura
+	GROUP BY asignatura.nombre;
+END $$
+
+DELIMITER ;
+
+
