@@ -42,4 +42,40 @@ END $$
 
 DELIMITER ;
 
+-- Procedure con parámetro notas_por_alumno (parámetro de entrada: id de alumno):
+-- Debe mostrar, para el alumno indicado, su nombre completo, el nombre de cada asignatura y la nota final.
+-- Debe incluir una columna adicional valoracion con el texto “Aprobado” si la nota es mayor o igual que 5 y “Suspenso” en caso contrario.
+-- Debe ordenar los resultados por nota_final de mayor a menor.
+DELIMITER $$
 
+CREATE PROCEDURE notas_por_alumno(IN p_id_alumno SERIAL)
+BEGIN
+SELECT
+    CONCAT(alumno.nombre, ' ', alumno.primer_apellido, ' ', alumno.segundo_apellido) AS nombre_completo,
+    asignatura.nombre AS asignatura, matricula.nota
+FROM alumno
+JOIN matricula ON alumno.id = matricula.id_alumno
+JOIN asignatura ON matricula.id_asignatura = asignatura.id
+WHERE alumno.id = p_id_alumno
+END $$
+
+DELIMITER ;
+
+-- VERSION POSTGRESQL:
+CREATE OR REPLACE FUNCTION notas_por_alumno(p_id_alumno INT)
+RETURNS TABLE (
+  nombre_completo TEXT,
+  asignatura TEXT,
+  nota NUMERIC
+)
+AS $$
+BEGIN
+SELECT
+    CONCAT(alumno.nombre, ' ', alumno.primer_apellido, ' ', alumno.segundo_apellido) AS nombre_completo,
+    asignatura.nombre AS asignatura, matricula.nota
+FROM alumno
+JOIN matricula ON alumno.id = matricula.id_alumno
+JOIN asignatura ON matricula.id_asignatura = asignatura.id
+WHERE alumno.id = p_id_alumno;
+END;
+$$ LANGUAGE plpgsql;
